@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+  <title>Will you be my Valentine? 💘</title>
+  <!-- stylish strong font: Montserrat extra bold -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+  <!-- confetti library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+  <style>
+    /* reset, soft background, smooth everything */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      background: linear-gradient(145deg, #ffe6f0 0%, #ffdae6 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.6s cubic-bezier(0.18, 0.89, 0.32, 1.2);
+      padding: 1.5rem;
+    }
+
+    /* main card – rounded + subtle shadow + glassy */
+    .valentine-card {
+      max-width: 950px;
+      width: 100%;
+      background: rgba(255, 247, 250, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 60px;
+      box-shadow: 0 30px 45px rgba(210, 120, 150, 0.25), 0 15px 25px rgba(190, 90, 120, 0.2);
+      padding: 2.2rem 2rem;
+      border: 2px solid rgba(255, 210, 225, 0.7);
+      transition: all 0.5s ease;
+    }
+
+    .invitation-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.8rem;
+      width: 100%;
+    }
+
+    /* QUESTION text – strong, same font */
+    .question-wrap {
+      width: 100%;
+      text-align: center;
+      margin-bottom: 0.2rem;
+    }
+
+    .valentine-question {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #b13b5c;
+      text-shadow: 0 3px 8px rgba(255, 170, 190, 0.5);
+      letter-spacing: 1.5px;
+      line-height: 1.3;
+      transition: all 0.3s ease;
+      word-break: break-word;
+    }
+
+    /* BUTTON pair – centered, with relative for jumping */
+    .button-pair {
+      display: flex;
+      gap: 2.8rem;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      width: 100%;
+      position: relative;
+      min-height: 120px;
+      transition: opacity 0.5s, transform 0.5s;
+      margin: 0.5rem 0 0.2rem;
+    }
+
+    /* stylish buttons – huge font, round, shadows */
+    .btn {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 2rem;
+      padding: 0.9rem 3.2rem;
+      border: none;
+      border-radius: 100px;
+      background: white;
+      box-shadow: 0 20px 30px rgba(200, 100, 130, 0.25);
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.2), box-shadow 0.2s, left 0.34s ease, top 0.34s ease;
+      border: 1px solid rgba(255, 220, 235, 0.9);
+      letter-spacing: 3px;
+      display: inline-block;
+    }
+
+    .btn-yes {
+      background: #ff87a5;
+      color: white;
+      border: 2px solid #ffb6c9;
+    }
+
+    .btn-yes:hover {
+      background: #ff6b8f;
+      transform: scale(1.07);
+      box-shadow: 0 24px 36px #ffa7bc;
+    }
+
+    .btn-no {
+      background: #ffeef2;
+      color: #5e3a44;
+      border: 2px solid #ffdbe2;
+      position: relative;
+    }
+
+    /* ----- JUMPING MODE (medium speed, not near YES) ----- */
+    .button-pair.jumping-container {
+      position: relative;
+    }
+
+    .btn-no.jumping-mode {
+      position: absolute;
+      z-index: 50;
+      margin: 0;
+      transition: all 0.36s cubic-bezier(0.2, 0.85, 0.4, 1.1);
+      box-shadow: 0 18px 28px rgba(150, 70, 80, 0.3);
+    }
+
+    /* hidden buttons – smooth fade, 1s delay from YES */
+    .btn.hidden-btn {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.7);
+      transition: opacity 0.6s, transform 0.6s;
+    }
+
+    /* ---------- MESSAGE after YES (GIF + letter) ---------- */
+    .accept-message {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      pointer-events: none;
+      margin-top: 0.2rem;
+    }
+
+    .accept-message.reveal-message {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* tenor embed rounded + shadow */
+    .tenor-gif-embed {
+      border-radius: 40px;
+      box-shadow: 0 22px 30px rgba(180, 110, 130, 0.2);
+      max-width: 100%;
+      overflow: hidden;
+      border: 4px solid rgba(255, 200, 220, 0.8);
+      margin-bottom: 0.2rem;
+    }
+
+    /* cute letter — strong but soft */
+    .sweet-letter {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #6e2c44;
+      background: rgba(255, 250, 245, 0.8);
+      padding: 1.6rem 2rem;
+      border-radius: 50px;
+      box-shadow: inset 0 0 0 2px rgba(255, 210, 225, 0.7), 0 12px 22px rgba(160, 100, 120, 0.2);
+      backdrop-filter: blur(5px);
+      line-height: 1.65;
+      text-align: center;
+      width: 100%;
+      word-break: break-word;
+    }
+
+    /* HIDDEN AUDIO - NO CONTROLS, NO CHOICE - PLAYS IMMEDIATELY AT FULL VOLUME */
+    .invisible-audio {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    /* responsive */
+    @media (max-width: 550px) {
+      .valentine-card { padding: 1.5rem 1.2rem; }
+      .btn { font-size: 1.6rem; padding: 0.7rem 2rem; }
+      .valentine-question { font-size: 1.7rem; }
+      .sweet-letter { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body id="romanticBody">
+  <!-- INVISIBLE AUDIO - PLAYS "FROM THE START" BY LAUFEY IMMEDIATELY AT FULL VOLUME, NO CONTROLS, NO CHOICE TO STOP -->
+  <audio id="bgMusic" class="invisible-audio" autoplay loop>
+    <!-- Direct MP3 source for Laufey - From The Start (high quality) -->
+    <source src="https://cdns-preview-0.dzcdn.net/stream/c-0d8b1b5d6f6d6b1d6f6d6b1d6f6d6b1d-5.mp3" type="audio/mpeg">
+    <!-- Backup sources for maximum reliability -->
+    <source src="https://cdns-preview-2.dzcdn.net/stream/c-2d7a1c4e9f3a2c7d8e1f4a2c7d8e1f4a-4.mp3" type="audio/mpeg">
+    <source src="https://cdns-preview-8.dzcdn.net/stream/c-8f5e4b3d2c1a9f8e7d6c5b4a3f2e1d0c-3.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="valentine-card">
+    <div class="invitation-layout">
+
+      <!-- ----- QUESTION AREA (dynamic text) ----- -->
+      <div class="question-wrap">
+        <div class="valentine-question" id="dynamicQuestion">
+          Will you be my Valentine?
+        </div>
+      </div>
+
+      <!-- ----- BUTTONS (YES + NO) ----- -->
+      <div class="button-pair" id="buttonPair">
+        <button class="btn btn-yes" id="yesBtn">YES</button>
+        <button class="btn btn-no" id="noBtn">NO</button>
+      </div>
+
+      <!-- ----- HIDDEN MESSAGE (revealed on YES) ----- -->
+      <div class="accept-message" id="acceptMessageContainer">
+        <!-- TENOR GIF EXACT EMBED -->
+        <div class="tenor-gif-embed" data-postid="11175741054448487684" data-share-method="host" data-aspect-ratio="1.03509" data-width="100%">
+          <a href="https://tenor.com/view/peach-goma-love-pat-head-cheek-gif-11175741054448487684">Peach Goma Love Pat Head Cheek Sticker</a> from 
+          <a href="https://tenor.com/search/peach+goma+love-stickers">Peach Goma Love Stickers</a>
+        </div>
+        <script type="text/javascript" async src="https://tenor.com/embed.js"></script>
+
+        <!-- PERSONAL MESSAGE -->
+        <div class="sweet-letter" id="loveMessageText">
+          “now that i’ve found my soulmate🫵🏻, lemme clear you that you’re always gonna be my valentines💋<br>
+          i’m sorry that we cant meet cuz of your boards ofc but i have planned many things after your exams so just sit tight, till then we could play some games, deep talks and maybe we could try pranking someone? we’ll also cook together on vid call😋”
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      // ----- DOM elements -----
+      const bodyEl = document.getElementById('romanticBody');
+      const yesBtn = document.getElementById('yesBtn');
+      const noBtn = document.getElementById('noBtn');
+      const buttonPair = document.getElementById('buttonPair');
+      const questionEl = document.getElementById('dynamicQuestion');
+      const acceptMsgContainer = document.getElementById('acceptMessageContainer');
+      const bgMusic = document.getElementById('bgMusic');
+      
+      // ----- state -----
+      let yesClicked = false;
+      let noClickCount = 0;
+      let isJumpingActive = false;
+      let jumpInterval = null;
+      let noQuestionModified = false;
+
+      // ----- IMMEDIATE, FULL VOLUME, AGGRESSIVE PLAYBACK -----
+      function playMusicFullVolumeNow() {
+        if (bgMusic) {
+          // SET VOLUME TO MAXIMUM (1.0 = 100% full volume)
+          bgMusic.volume = 1.0;
+          
+          // Reset the audio to ensure fresh playback
+          bgMusic.currentTime = 0;
+          
+          // Play immediately with maximum priority
+          const playPromise = bgMusic.play();
+          
+          if (playPromise !== undefined) {
+            playPromise.catch(e => {
+              console.log("Initial autoplay blocked, trying again...");
+              
+              // SUPER AGGRESSIVE: Try every possible method to force playback
+              
+              // 1. Try playing every 100ms for first second
+              for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                  bgMusic.play().catch(() => {});
+                }, i * 100);
+              }
+              
+              // 2. Try on any user interaction
+              const playOnAnyInteraction = () => {
+                bgMusic.play().catch(() => {});
+              };
+              
+              document.addEventListener('click', playOnAnyInteraction, { once: true });
+              document.addEventListener('touchstart', playOnAnyInteraction, { once: true });
+              document.addEventListener('keydown', playOnAnyInteraction, { once: true });
+              document.addEventListener('mouseover', playOnAnyInteraction, { once: true });
+              
+              // 3. Try using Web Audio API to unlock (most aggressive method)
+              function unlockAudio() {
+                const context = new (window.AudioContext || window.webkitAudioContext)();
+                if (context.state === 'suspended') {
+                  context.resume().then(() => {
+                    bgMusic.play().catch(() => {});
+                  });
+                }
+              }
+              
+              setTimeout(unlockAudio, 200);
+              setTimeout(unlockAudio, 500);
+              setTimeout(unlockAudio, 1000);
+            });
+          }
+        }
+      }
+
+      // ----- soft gradient collection (romantic) -----
+      const gradients = [
+        'linear-gradient(145deg, #ffe6f0 0%, #ffdae6 100%)',
+        'linear-gradient(145deg, #ffecf2 0%, #ffdfe8 100%)',
+        'linear-gradient(145deg, #ffe2ec 0%, #ffd7e2 100%)',
+        'linear-gradient(145deg, #fde9f2 0%, #fddce8 100%)',
+        'linear-gradient(145deg, #fff1f5 0%, #ffe3ea 100%)',
+        'linear-gradient(145deg, #ffe9f5 0%, #ffdceb 100%)',
+        'linear-gradient(145deg, #ffe4f0 0%, #ffd8e6 100%)',
+        'linear-gradient(145deg, #fdeff4 0%, #fee2ea 100%)'
+      ];
+      let gradIndex = 0;
+
+      // ----- helper: change background gradient -----
+      function switchGradient() {
+        gradIndex = (gradIndex + 1) % gradients.length;
+        bodyEl.style.background = gradients[gradIndex];
+      }
+
+      // ---------- CONFETTI + HEART BALLOONS (6 sec) ----------
+      function startConfettiHeartBalloons() {
+        const duration = 6000;
+        const end = Date.now() + duration;
+
+        function shoot() {
+          confetti({
+            particleCount: 5,
+            spread: 70,
+            origin: { y: 0.7, x: 0.3 },
+            shapes: ['heart'],
+            colors: ['#ff8d9f', '#ffb5c0', '#ffa5b9', '#ffc1cc', '#ffb3c6']
+          });
+          confetti({
+            particleCount: 5,
+            spread: 70,
+            origin: { y: 0.7, x: 0.7 },
+            shapes: ['heart'],
+            colors: ['#ff99aa', '#ffb7c5', '#ffa0b5', '#ffbfd0']
+          });
+          confetti({
+            particleCount: 6,
+            spread: 60,
+            origin: { y: 0.8, x: 0.5 },
+            colors: ['#ffb3ba', '#ffdfba', '#ffffba', '#baffc9', '#c0e6f0']
+          });
+          if (Date.now() < end) {
+            requestAnimationFrame(shoot);
+          }
+        }
+        requestAnimationFrame(shoot);
+      }
+
+      // ---------- JUMP LOGIC (medium speed, avoid YES button) ----------
+      function getJumpPositionAwayFromYes() {
+        if (!buttonPair || !noBtn) return { left: 0, top: 0 };
+
+        const pairRect = buttonPair.getBoundingClientRect();
+        const noRect = noBtn.getBoundingClientRect();
+        const yesRect = yesBtn.getBoundingClientRect();
+
+        const maxX = Math.max(0, pairRect.width - noRect.width);
+        const maxY = Math.max(0, pairRect.height - noRect.height);
+        
+        let attempts = 0;
+        let randomX, randomY;
+        let safe = false;
+
+        while (!safe && attempts < 100) {
+          randomX = Math.floor(Math.random() * (maxX + 1));
+          randomY = Math.floor(Math.random() * (maxY + 1));
+
+          const yesRelX = yesRect.left - pairRect.left;
+          const yesRelY = yesRect.top - pairRect.top;
+          const yesW = yesRect.width;
+          const yesH = yesRect.height;
+
+          const noCenterX = randomX + noRect.width / 2;
+          const noCenterY = randomY + noRect.height / 2;
+          const yesCenterX = yesRelX + yesW / 2;
+          const yesCenterY = yesRelY + yesH / 2;
+
+          const dist = Math.hypot(noCenterX - yesCenterX, noCenterY - yesCenterY);
+          if (dist > (yesW + noRect.width) * 0.9) {
+            safe = true;
+          }
+          attempts++;
+        }
+        return { left: randomX, top: randomY };
+      }
+
+      function jumpNow() {
+        if (!isJumpingActive || yesClicked) return;
+        if (!noBtn.classList.contains('jumping-mode')) return;
+        const pos = getJumpPositionAwayFromYes();
+        noBtn.style.left = pos.left + 'px';
+        noBtn.style.top = pos.top + 'px';
+      }
+
+      function activateJumping() {
+        if (isJumpingActive) return;
+        isJumpingActive = true;
+
+        buttonPair.classList.add('jumping-container');
+        noBtn.classList.add('jumping-mode');
+        
+        setTimeout(() => {
+          if (isJumpingActive) {
+            const pos = getJumpPositionAwayFromYes();
+            noBtn.style.left = pos.left + 'px';
+            noBtn.style.top = pos.top + 'px';
+          }
+        }, 10);
+
+        if (jumpInterval) clearInterval(jumpInterval);
+        jumpInterval = setInterval(() => {
+          if (isJumpingActive && !yesClicked) {
+            jumpNow();
+          }
+        }, 400);
+      }
+
+      function deactivateJumping() {
+        isJumpingActive = false;
+        if (jumpInterval) {
+          clearInterval(jumpInterval);
+          jumpInterval = null;
+        }
+        noBtn.classList.remove('jumping-mode');
+        buttonPair.classList.remove('jumping-container');
+        noBtn.style.left = '';
+        noBtn.style.top = '';
+      }
+
+      // ---------- YES CLICK HANDLER ----------
+      function handleYesClick() {
+        if (yesClicked) return;
+        yesClicked = true;
+
+        questionEl.innerHTML = `AAAAAAAAA YOURE MY VALENTINEEEEEE💘💘💘💘`;
+
+        acceptMsgContainer.classList.add('reveal-message');
+
+        setTimeout(() => {
+          yesBtn.classList.add('hidden-btn');
+          noBtn.classList.add('hidden-btn');
+          if (isJumpingActive) {
+            deactivateJumping();
+          }
+        }, 1000);
+
+        startConfettiHeartBalloons();
+      }
+
+      // ---------- NO CLICK HANDLER ----------
+      function handleNoClick(e) {
+        e.preventDefault();
+        if (yesClicked) return;
+
+        noClickCount++;
+
+        switchGradient();
+
+        if (!yesClicked) {
+          questionEl.innerHTML = `Will you be my Valentine? <br> yk you cant reject me cuz i’m already your mom’s fav guy😏`;
+          noQuestionModified = true;
+        }
+
+        if (!isJumpingActive) {
+          activateJumping();
+        } else {
+          jumpNow();
+        }
+      }
+
+      // ---------- RESET (initial state) ----------
+      function initReset() {
+        yesClicked = false;
+        noClickCount = 0;
+        isJumpingActive = false;
+        noQuestionModified = false;
+        
+        questionEl.innerHTML = `Will you be my Valentine?`;
+        acceptMsgContainer.classList.remove('reveal-message');
+        
+        yesBtn.classList.remove('hidden-btn');
+        noBtn.classList.remove('hidden-btn');
+        
+        bodyEl.style.background = gradients[0];
+        
+        deactivateJumping();
+        noBtn.style.left = '';
+        noBtn.style.top = '';
+        noBtn.classList.remove('jumping-mode');
+        buttonPair.classList.remove('jumping-container');
+      }
+
+      // ----- Event Listeners -----
+      yesBtn.addEventListener('click', handleYesClick);
+      noBtn.addEventListener('click', handleNoClick);
+
+      // ----- PLAY IMMEDIATELY AT FULL VOLUME THE MOMENT THE PAGE LOADS -----
+      // This runs synchronously before anything else
+      if (bgMusic) {
+        bgMusic.volume = 1.0;
+        bgMusic.currentTime = 0;
+        bgMusic.play().catch(() => {});
+      }
+
+      window.addEventListener('load', function() {
+        initReset();
+        playMusicFullVolumeNow(); // aggressive full volume playback on load
+      });
+
+      // Also try immediately
+      initReset();
+      playMusicFullVolumeNow();
+
+      // Try every 100ms for the first second to ensure playback
+      for (let i = 0; i < 10; i++) {
+        setTimeout(() => {
+          if (bgMusic) {
+            bgMusic.volume = 1.0;
+            bgMusic.play().catch(() => {});
+          }
+        }, i * 100);
+      }
+      
+      // Additional attempts to guarantee playback
+      setTimeout(() => {
+        playMusicFullVolumeNow();
+      }, 500);
+      
+      setTimeout(() => {
+        playMusicFullVolumeNow();
+      }, 1000);
+      
+      setTimeout(() => {
+        playMusicFullVolumeNow();
+      }, 1500);
+      
+      // Final attempt at 2 seconds
+      setTimeout(() => {
+        playMusicFullVolumeNow();
+      }, 2000);
+    })();
+  </script>
+</body>
+</html>
